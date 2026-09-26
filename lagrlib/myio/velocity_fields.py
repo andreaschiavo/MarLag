@@ -258,9 +258,9 @@ class FieldsManager(object):
                 V = np.array(ds.vo.values, dtype=np.float32)[0].transpose(2,1,0)
 
                 if self.X_grid is None:
-                    X = np.array(ds_uo.longitude.values, dtype=np.float32)
-                    Y = np.array(ds_uo.latitude.values, dtype=np.float32)
-                    Z = np.array(ds_uo.depth.values, dtype=np.float32)
+                    X = np.array(ds.longitude.values, dtype=np.float32)
+                    Y = np.array(ds.latitude.values, dtype=np.float32)
+                    Z = np.array(ds.depth.values, dtype=np.float32)
             
             case "CMCC":
                 file_vozocrtx = sorted(glob(f"{path}*/vozocrtx_medsea-cmip5-projections-physics_RCP*_grid_U.nc"))[0]
