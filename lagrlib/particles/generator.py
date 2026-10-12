@@ -3,14 +3,8 @@ import numpy as np
 from scipy.stats import truncnorm
 from global_land_mask import globe
 
-def hori_uni_vert_gauss(particles, spawning_model, velocity_fields, rng = np.random):
-    active = ~spawning_model.skip
-    dens = spawning_model.densities.copy()
-    dens[~active] = 0
-    if dens.sum() > 0:
-        dens = dens / dens.sum()
-    raw = dens * particles
-    juveniles_per_cell = stochastic_round(raw, rng = rng)
+def hori_uni_vert_gauss(raw, spawning_model, velocity_fields, rng = np.random):
+    juveniles_per_cell = systematic_round(raw, rng = rng)
 
     x_out = []
     y_out = []
@@ -82,3 +76,13 @@ def stochastic_round(raw, rng = np.random):
     base = np.floor(raw)
     extra = rng.random(raw.shape) < (raw - base) # Bernoulli
     return (base + extra).astype(int)
+
+def systematic_round(raw, rng = np.random):
+    """
+    Systematic rounding of a vector of floats to integers.
+    Each cell gets floor(raw) or ceil(raw), with expected value raw;
+    the total is floor(sum(raw)) or ceil(sum(raw)).
+    """
+    edges = np.concatenate(([0.0], np.cumsum(raw)))
+    u = rng.random()
+    return (np.ceil(edges[1:] - u) - np.ceil(edges[:-1] - u)).astype(int)

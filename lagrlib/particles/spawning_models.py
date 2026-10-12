@@ -126,22 +126,32 @@ class HKE_17_18_19(SpawningModels):
     
     def get_daily_spawning(self, day, date, total_particles):
         
-        valid_grid = self.spawning_grid[~self.skip]
-        idx17 = valid_grid[valid_grid['GSA'] == 17].index
-        idx1819 = valid_grid[valid_grid['GSA'] > 17].index
-        N17_cells = valid_grid.loc[idx17].shape[0]
-        N1819_cells = valid_grid.loc[idx1819].shape[0]
-        TOT_cells = valid_grid.shape[0]
+        # valid_grid = self.spawning_grid[~self.skip]
+        # idx17 = valid_grid[valid_grid['GSA'] == 17].index
+        # idx1819 = valid_grid[valid_grid['GSA'] > 17].index
+        # N17_cells = valid_grid.loc[idx17].shape[0]
+        # N1819_cells = valid_grid.loc[idx1819].shape[0]
+        # TOT_cells = valid_grid.shape[0]
         
-        SPAWNING_17 = total_particles * (N17_cells / TOT_cells)
-        SPAWNING_1819 = total_particles * (N1819_cells / TOT_cells)
+        # SPAWNING_17 = total_particles * (N17_cells / TOT_cells)
+        # SPAWNING_1819 = total_particles * (N1819_cells / TOT_cells)
 
-        d17   = self.pdf_leap[0][day - 1] if is_leap(date.year) else self.pdf_normal[0][day - 1]
-        d1819 = self.pdf_leap[1][day - 1] if is_leap(date.year) else self.pdf_normal[1][day - 1]
+        # d17   = self.pdf_leap[0][day - 1] if is_leap(date.year) else self.pdf_normal[0][day - 1]
+        # d1819 = self.pdf_leap[1][day - 1] if is_leap(date.year) else self.pdf_normal[1][day - 1]
         
-        larvae_17_today = SPAWNING_17 * d17
-        larvae_1819_today = SPAWNING_1819 * d1819
-        larvae_today = larvae_17_today + larvae_1819_today
+        # larvae_17_today = SPAWNING_17 * d17
+        # larvae_1819_today = SPAWNING_1819 * d1819
+        # larvae_today = larvae_17_today + larvae_1819_today
+        """number of larvae returned each day: cell density * spawning season"""
+        gsa = self.spawning_grid['GSA'].values
+        dens = self.densities.copy()
+        dens[self.skip] = 0
+        dens = dens / dens.sum()
+
+        pdfs = self.pdf_leap if is_leap(date.year) else self.pdf_normal
+        season = np.where(gsa == 17, pdfs[0][day - 1], pdfs[1][day - 1])
+
+        larvae_today = total_particles * dens * season
         
         return larvae_today
 
