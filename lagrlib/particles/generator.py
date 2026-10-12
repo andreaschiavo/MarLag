@@ -2,16 +2,15 @@
 import numpy as np
 from scipy.stats import truncnorm
 from global_land_mask import globe
-from iteround import saferound
 
-def hori_uni_vert_gauss(particles, spawning_model, velocity_fields):
+def hori_uni_vert_gauss(particles, spawning_model, velocity_fields, rng = np.random):
     active = ~spawning_model.skip
     dens = spawning_model.densities.copy()
     dens[~active] = 0
     if dens.sum() > 0:
         dens = dens / dens.sum()
     raw = dens * particles
-    juveniles_per_cell = np.array(saferound(raw, 0), dtype=int)
+    juveniles_per_cell = stochastic_round(raw, rng = rng)
 
     x_out = []
     y_out = []
@@ -45,9 +44,9 @@ def hori_uni_vert_gauss(particles, spawning_model, velocity_fields):
         while remaining > 0:
             batch = remaining * batch_factor
 
-            lon = np.random.uniform(left, right, batch)
-            lat = np.random.uniform(bottom, top, batch)
-            dep = truncnorm.rvs(a, b, loc=mid, scale=scale, size=batch)
+            lon = rng.uniform(left, right, batch)
+            lat = rng.uniform(bottom, top, batch)
+            dep = truncnorm.rvs(a, b, loc=mid, scale=scale, size=batch, random_state = rng)
 
             pts = np.column_stack((lon, lat, dep))
 
@@ -74,3 +73,12 @@ def hori_uni_vert_gauss(particles, spawning_model, velocity_fields):
             counter += 1
             
     return x_out, y_out, z_out
+
+def stochastic_round(raw, rng = np.random):
+    """
+    Stochastic rounding of a vector of floats to integers.
+    Each float is rounded up or down with probability proportional to its fractional part.
+    """
+    base = np.floor(raw)
+    extra = rng.random(raw.shape) < (raw - base) # Bernoulli
+    return (base + extra).astype(int)

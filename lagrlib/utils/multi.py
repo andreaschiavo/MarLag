@@ -25,7 +25,8 @@ def process_day(args):
 
     larvae_today = obj.spawning_model.get_daily_spawning(day_of_year, current_date, obj.data["total particles"])
     
-    x_out, y_out, z_out = obj.generator(larvae_today, obj.spawning_model, obj.velocity_fields)
+    rng = np.random.default_rng([obj.seed, current_date.toordinal()])
+    x_out, y_out, z_out = obj.generator(larvae_today, obj.spawning_model, obj.velocity_fields, rng)
     
     # if x_out is not None and list(x_out):
     #     return (

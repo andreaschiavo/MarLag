@@ -131,7 +131,7 @@ class Lagrangian:
                 fun = self.engine,
                 y0 = y_IC,
                 t_span = (0,1),
-                t_eval = np.linspace(0,1,25),
+                t_eval = [1.0], # np.linspace(0,1,25), comment in this one to obtain hourly trajectories
                 method = 'RK45',
                 args = (nsites,)
                 )

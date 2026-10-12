@@ -8,7 +8,7 @@ from lagrlib.particles.spawning_models import HKE_17_18_19
 from lagrlib.particles.larvae import ParticleManager
 from lagrlib.myio.writer import Exporter
 from lagrlib.particles.generator import hori_uni_vert_gauss
-
+import numpy as np
 
 class LarvaeGenerator(object):
      
@@ -21,10 +21,17 @@ class LarvaeGenerator(object):
                  case = 'HKE_17_18_19',
                  item = 'n_km2',
                  file='data/sim_options.json',
-                 config = None,):
+                 config = None,
+                 seed = None):
         
         self.verbose = config.get('verbose', False) if config else False
         self.progress_bar = config.get('progress_bar', True) if config else True
+        
+        if seed is None:
+            seed = int(np.random.SeedSequence().entropy % 2**32)
+        self.seed = seed
+        if self.verbose:
+            print(f"Seed: {self.seed}")
         
         ds = json.load(open(file))
         self.data = ds
@@ -102,7 +109,8 @@ class LarvaeGenerator(object):
 
                 larvae_today = self.spawning_model.get_daily_spawning(day_of_year, current_date, self.data["total particles"])
                 
-                x_out, y_out, z_out = self.generator(larvae_today, self.spawning_model, self.velocity_fields)
+                rng = np.random.default_rng([self.seed, current_date.toordinal()])
+                x_out, y_out, z_out = self.generator(larvae_today, self.spawning_model, self.velocity_fields, rng = rng)
                 
                 self.storage.store_larvae(x_out, y_out, z_out, day_of_year)
                 
